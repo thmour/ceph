@@ -59,13 +59,10 @@ void RGWOp_User_List::execute(optional_yield y)
 {
   RGWUserAdminOpState op_state(driver);
 
-  uint32_t max_entries;
-  std::string marker;
-  RESTArgs::get_uint32(s, "max-entries", 1000, &max_entries);
-  RESTArgs::get_string(s, "marker", marker, &marker);
+  RESTArgs::get_string(s, "account-id", "", &op_state.account_id);
+  RESTArgs::get_uint32(s, "max-entries", 1000, &op_state.max_entries);
+  RESTArgs::get_string(s, "marker", "", &op_state.marker);
 
-  op_state.max_entries = max_entries;
-  op_state.marker = marker;
   op_ret = RGWUserAdminOp_User::list(this, driver, op_state, flusher);
 }
 
@@ -385,7 +382,7 @@ void RGWOp_User_Modify::execute(optional_yield y)
         ldpp_dout(this, 0) << "failed to parse op_mask" << dendl;
         op_ret = -EINVAL;
         return;
-    }   
+    }
     op_state.set_op_mask(op_mask);
   }
 
@@ -428,7 +425,7 @@ void RGWOp_User_Modify::execute(optional_yield y)
     get_str_list(placement_tags_str, ",", placement_tags_list);
     op_state.set_placement_tags(placement_tags_list);
   }
-  
+
   if (!s->penv.site->is_meta_master()) {
     op_state.create_date.emplace();
     op_ret = fetch_access_keys_from_master(this, s, op_state.op_access_keys,
@@ -530,7 +527,7 @@ void RGWOp_Subuser_Create::execute(optional_yield y)
   RESTArgs::get_string(s, "key-type", key_type_str, &key_type_str);
   RESTArgs::get_bool(s, "generate-secret", false, &gen_secret);
   RESTArgs::get_bool(s, "gen-access-key", false, &gen_access);
-  
+
   perm_mask = rgw_str_to_perm(perm_str.c_str());
   op_state.set_perm(perm_mask);
 
@@ -1185,4 +1182,3 @@ RGWOp *RGWHandler_User::op_delete()
 
   return new RGWOp_User_Remove;
 }
-
